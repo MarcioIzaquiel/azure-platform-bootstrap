@@ -219,6 +219,8 @@ No VS Code, instalar o Remote - SSH, da Microsoft.
 
 `sed -i 's/\r$//' ~/meu_script.sh` limpar o script de \r (quando feito no Windows)
 
+`setterm --blank 1 --powerdown 2`
+
 ### Editor VI
 - vi meu_script.sh
 - (:set paste)

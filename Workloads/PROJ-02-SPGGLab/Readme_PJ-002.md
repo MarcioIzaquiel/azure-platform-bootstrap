@@ -37,20 +37,20 @@ Entrega: acesso seguro de uma rede externa, sem publicar interfaces administrati
 
 ### 3. Active Directory + Linux (Identidade, Segurança)    
 1. [x] Criar domínio raiz  
-2. [ ] Criar domínio filho 
-3. [ ] Configurar DNS e sincronização de horário 
+2. [x] Criar domínio filho 
+3. [x] Configurar DNS e sincronização de horário 
 4. [ ] Testar GPOs
-5. [ ] Instalar Linux cliente de teste 
-6. [ ] Integrar SSSD e PAM ao domínio filho 
-7. [ ] Configurar SSH e privilégios sudo 
+5. [x] Instalar Linux cliente de teste 
+6. [x] Integrar SSSD e PAM ao domínio filho 
+7. [x] Configurar SSH e privilégios sudo 
 8. [ ] Testar ADsys e políticas aplicáveis (GPOs) 
 9. [ ] Configurar gestão de patches 
 10. [ ] Documentar evidências e rollback 
 Entrega: Linux autenticando usuários do domínio filho e aplicando privilégios administrativos controlados. 
 
 ### 4. OCS Inventory    
-1. [ ] Instalar servidor OCS 
-2. [ ] Instalar agentes em estações e servidores 
+1. [x] Instalar servidor OCS 
+2. [x] Instalar agentes em estações e servidores 
 3. [ ] Criar campos administrativos 
 4. [ ] Configurar filtros e relatórios 
 5. [ ] Validar inventário automatizado 
@@ -540,11 +540,169 @@ uname -r`
 ### 3.04. Testar GPOs 
 - Impressoras, WSUS, papel de parede com informações de ip, hostname, Agentes OCS e Zabbix/Grafana
 
-### 3.05. Instalar Ubuntu Server 24.04.5 LTS 
-- site: https://ubuntu.com/download/server/thank-you?version=24.04.5&architecture=amd64&lts=true
-- Atualizar
+### 3.05. Instalar Ubuntu Server 24.04.5 LTS  
+#### Atualizar S.O.
+- `sudo apt update`
+- `sudo apt full-upgrade -y`
+- `sudo apt autoremove --purge -y`
+- `sudo apt clean`
+#### Config. rede
+- `sudo nano /etc/netplan/50-cloud-init.yaml`
+   network:
+     version: 2
+     ethernets:
+       ens18:
+         dhcp4: false
+         addresses:
+           - 192.168.1.212/24
+         routes:
+           - to: default
+           via: 192.168.1.1
+        nameservers:
+          addresses:
+           - 192.168.1.1
+- `ip a`
+- `ip -br addr`
+- `ip route`
 
 ### 3.06. Integrar SSSD e PAM ao domínio filho
+
+#### [x] Validar sincronização de horário.
+
+- `timedatectl`
+- `sudo timedatectl set-timezone America/Sao_Paulo`
+- `sudo timedatectl set-ntp true`
+- `timedatectl timesync-status`
+
+#### [x] Configurar DNS para o controlador de domínio.
+
+- Consultar Infra AD:
+  - `echo "===== DNS ATUAL ====="
+    resolvectl status ens18
+
+    echo "===== DC RAIZ - CONECTIVIDADE ====="
+    ping -c 3 192.168.1.210
+
+    echo "===== DC FILHO - CONECTIVIDADE ====="
+    ping -c 3 192.168.1.211
+
+    echo "===== DNS RAIZ ====="
+    resolvectl query ad.marciolab.test
+
+    echo "===== DNS FILHO ====="
+    resolvectl query sub.ad.marciolab.test`
+- `sudo apt install dnsutils -y`
+- `dig @192.168.1.210 ad.marciolab.test SOA +short`
+- `dig @192.168.1.210 _ldap._tcp.dc._msdcs.ad.marciolab.test SRV +short`
+- `dig @192.168.1.211 sub.ad.marciolab.test SOA +short`
+- `dig @192.168.1.211 _ldap._tcp.dc._msdcs.sub.ad.marciolab.test SRV +short`
+- Validar resolução cruzada
+- `dig @192.168.1.211 vm-dc-02.sub.ad.marciolab.test A +short`
+- `dig @192.168.1.210 vm-dc-02.sub.ad.marciolab.test A +short`
+- `dig @192.168.1.211 _kerberos._tcp.sub.ad.marciolab.test SRV +short`
+- `dig @192.168.1.211 ubuntu.com A +short`
+- `sudo nano /etc/netplan/50-cloud-init.yaml`
+  - `network:
+      version: 2
+      ethernets:
+        ens18:
+          dhcp4: false
+          addresses:
+            - 192.168.1.212/24
+          routes:
+            - to: default
+              via: 192.168.1.1
+          nameservers:
+            search:
+              - sub.ad.marciolab.test
+              - ad.marciolab.test
+            addresses:
+              - 192.168.1.211
+              - 192.168.1.210`
+- `sudo netplan generate`
+- `sudo netplan try`
+
+- #### [x] Instalar os pacotes necessários ao SSSD.
+
+- `sudo apt install -y \
+    sssd \
+    sssd-tools \
+    realmd \
+    adcli \
+    krb5-user \
+    libnss-sss \
+    libpam-sss \
+    samba-common-bin \
+    packagekit`
+- krb5-user: SUB.AD.MARCIOLAB.TEST
+- `dpkg -l realmd sssd sssd-tools adcli krb5-user libnss-sss libpam-sss`
+- `realm --version`
+- `adcli --version`
+- `realm discover --verbose sub.ad.marciolab.test`
+- `sudo nano /etc/hosts`
+- Substitua:
+  - 127.0.1.1 vm-ubu-01
+  - por:
+  - 127.0.1.1 vm-ubu-01.sub.ad.marciolab.test vm-ubu-01
+
+- #### [x] Ingressar a VM no domínio.
+
+- `realm discover sub.ad.marciolab.test`
+- `sudo realm join --verbose \
+    --user=Administrator \
+    --computer-ou="OU=Linux,OU=SERVERS,OU=SPGGLAB,DC=sub,DC=ad,DC=marciolab,DC=test" \
+    sub.ad.marciolab.test`
+- `realm list`
+- `systemctl status sssd --no-pager`
+- `sudo adcli testjoin -D sub.ad.marciolab.test`
+- Verificação de registro DNS no AD
+- `dig @192.168.1.211 vm-ubu-01.sub.ad.marciolab.test A +noall +answer`
+- `dig @192.168.1.211 -x 192.168.1.212 +noall +answer`
+- Se caso os dois comandos acima não retornarem registros, criar manualmente no AD/DNS
+  - No DC sub.ad.marciolab.test, Server Manager -> Tools -> DNS
+  - Navegue até: Forward Lookup Zones -> sub.ad.marciolab.test
+  - New Host (A or AAAA):
+    - Name: vm-ubu-01
+    - IP Addr: 192.168.1.212
+
+- #### [x] Testar autenticação com usuários do AD.
+
+- Consultar usuários do Active Directory/Kerberos
+  - `getent passwd 'Administrator@sub.ad.marciolab.test'`
+  - `id 'Administrator@sub.ad.marciolab.test'`
+  - `kinit 'Administrator@SUB.AD.MARCIOLAB.TEST'`
+  - `klist`
+  - `kdestroy`
+- PAM: Preparar a criação automática do diretório HOME (PAM)
+  - `sudo pam-auth-update`
+    - marcar: Create home directory on login
+  - `grep pam_mkhomedir /etc/pam.d/common-session`
+- Configurar o `realmd` para `GG_Linux_Login` (grupo no AD) e `sudoers` para `GG_Linux_SUDO` (grupo no AD)
+  - `sudo realm permit \
+  --groups 'GG_Linux_Login@sub.ad.marciolab.test'`
+  - `sudo visudo -f /etc/sudoers.d/90-ad-linux-sudo
+    - Insira essa linha:
+      `%gg_linux_sudo@sub.ad.marciolab.test ALL=(ALL:ALL) ALL`
+  - `sudo chown root:root /etc/sudoers.d/90-ad-linux-sudo
+      sudo chmod 0440 /etc/sudoers.d/90-ad-linux-sudo
+      sudo visudo -c`
+- Auditar acessos, ao invés de lastlog:
+  - `last -w -F -i | head -30`
+  - Sessões: `last -F -i | head -40`
+  - `who -u
+      w
+      loginctl list-sessions`
+  - Registros:
+    - `sudo journalctl -u ssh.service --since "today" --no-pager`
+    - `sudo grep -Ei 'accepted|failed|session opened|session closed|pam_sss|usuario0[123]' /var/log/auth.log | tail -100`
+  - Localizar usuário específico
+    - `sudo journalctl --since "today" --no-pager | grep -i 'usuario03'`
+  - Auditar o uso do sudo:
+    - `sudo journalctl --since "today" --no-pager | grep -i 'sudo'`
+  - Consultar os logs do SSSD:
+    - `sudo ls -lh /var/log/sssd/`
+    - `sudo journalctl -u sssd --since "today" --no-pager`
+    - `sudo sssctl user-checks 'Usuario03@sub.ad.marciolab.test'`
 
 ### 3.07. Configurar SSH e privilégios sudo
 

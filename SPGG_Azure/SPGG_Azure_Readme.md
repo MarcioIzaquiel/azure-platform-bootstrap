@@ -47,8 +47,10 @@
 - Recursos Azure
 
 # 02. Subscriptions e Resource Groups
-- Subscription SQUADS RS
+
+## Subscription SQUADS RS
   - Resource Groups: 18
+  - Serviços identificados: AKS, VMs, VMSS, PostgreSQL, ACR, redes e monitoramento
   - Ambientes identificados por nomenclatura: 
     - dev-squads
     - sit-squads
@@ -72,16 +74,19 @@
     - rg-Ai-FinOps
     - SPGG
     - VisualStudioOnline-9B12AFC22344403BA2AECD28E49EA9E0
-- Subscription IntegraRS
+
+## Subscription IntegraRS
+
   - Resource Groups: 12
-  - Resource Group: prod-integra
-    - Serviços:
-      - API Management (Publicar, proteger e gerenciar APIs)
-      - Virtual Network (Organizar a conectividade privada entre recursos)
-      - Application Gateway /WAF (Distribuir e encaminhar tráfego HTTP/HTTPS / Proteger aplicações web contra determinadas ameaças)
-      - Key Vault (Armazenar e controlar o acesso a segredos, chaves e certificados)
-    - Recursos:
-  
+  - Serviços identificados: API Management, Application Gateway/WAF, Bastion, Key Vault, Logic Apps e DNS privado
+
+### Resource Group: prod-integra
+  - Serviços:
+    - API Management (Publicar, proteger e gerenciar APIs)
+    - Virtual Network (Organizar a conectividade privada entre recursos)
+    - Application Gateway /WAF (Distribuir e encaminhar tráfego HTTP/HTTPS / Proteger aplicações web contra determinadas ameaças)
+    - Key Vault (Armazenar e controlar o acesso a segredos, chaves e certificados)
+  - Recursos:  
       | Camada | Recursos Encontrados | Função |
       |-----------|-----------|-----------|
       |  Integração | prod-integra-apim | Publicação e gerenciamento de APIs   |
@@ -90,26 +95,12 @@
       |  Segurança | prod-integra-key, prod-awg-identity | Segredos, certificados e identidade gerenciada   |
       |  Observalidade | Application Insights, Log Analytics, alertas | Monitoramento, telemetria e notificações |
       |  DNS | ped.rs.gov.br | Resolução privada de nomes  |
-      
 
+### Resource Group: dev-apim-agw
 
+No Azure Portal, acesse IntegraRS → Grupos de recursos → dev-apim-agw → Visão geral → Exportar para CSV.
 
-
-
-
-
-
-
-- Subscription SQUADS RS
-  - Serviços identificados
-    - AKS, VMs, VMSS, PostgreSQL, ACR, redes e monitoramento
-  - 4 clusters AKS
-  - 9 VMs
-  - 6 recursos Scale Sets
-- Subscription IntegraRS
-  - Resource Groups
-  - Serviços identificados
-    - API Management, Application Gateway/WAF, Bastion, Key Vault, Logic Apps e DNS privado
+---
 
 - Subscription SQUAD RS
  - AKS
