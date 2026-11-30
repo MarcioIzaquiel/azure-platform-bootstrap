@@ -75,7 +75,7 @@ Entrega: dashboards operacionais e notificações validadas por incidentes simul
 
 ### 7. Integração Azure (Hybrid Cloud)   
 1. [ ] Verificar Azure Policy e RBAC 
-2. [ ] Criar RG somente quando necessário 
+2. [x] Criar RG somente quando necessário 
 3. [ ] Verificar custos antes de cada serviço 
 4. [ ] Testar integração híbrida de identidade (Entra ID, sincronização híbrida, Microsoft Entra Connect Sync ou Cloud Sync) 
 5. [ ] Avaliar Azure Arc, Windows Admin Center on Azure Portal 
@@ -95,7 +95,6 @@ Entrega: dashboards operacionais e notificações validadas por incidentes simul
 4. [ ] Azure Hybrid Cloud + GitHub
 5. [ ] Script para recriar dc-01 e dc-02
 6. [ ] Certificados (OCS Inventory, Grafana)
-
 
 ### 9. Validação operacional    
 - Segurança, custos, desligamento, religamento, recuperação e documentação final. 
@@ -727,6 +726,7 @@ uname -r`
 ---
 
 ## 4. OCS Inventory, 5. Zabbix/Grafana, 6. Graylog
+
 - Agentes OCS, Zabbix/Grafana, Graylog
 - OCS Campos administrativos
 - OCS MySQL admin
@@ -1272,6 +1272,7 @@ if ($dbh) {
 
 ### 4.04. Validar OCS Inventory — Servidor e agentes
 
+
 - [x] Interface administrativa acessível
   - `http://192.168.1.213/ocsreports`
 
@@ -1326,3 +1327,175 @@ if ($dbh) {
 ---
 ---
 ---
+
+## 5. Zabbix e Grafana 
+
+## 6. Syslog/Graylog (opcional) Centralização de logs, correlação básica e retenção. 
+
+## 7. Integração Azure (Hybrid Cloud) 
+
+1. [ ] Verificar Azure Policy e RBAC 
+2. [ ] Criar RG somente quando necessário 
+3. [ ] Verificar custos antes de cada serviço 
+4. [ ] Testar integração híbrida de identidade (Entra ID, sincronização híbrida, Microsoft Entra Connect Sync ou Cloud Sync) 
+5. [ ] Avaliar Azure Arc, Windows Admin Center on Azure Portal 
+6. [ ] Azure Monitor, Log Analytics, Azure Update Manager 
+7. [ ] Testar Key Vault e certificados 
+8. [ ] Avaliar Intune, políticas, atualizações e inscrição do iPad (MDM) 
+9. [ ] Comparar alternativas de VPN, acesso híbrido, acesso remoto
+9. [ ] Segurança, opções Defender
+10. [ ] Verificar Cost Management e métricas 
+- Entrega: dispositivo de testes gerenciado, conforme licenciamento disponível 
+- Entrega: prova de conceito de gestão híbrida com custos controlados.
+
+### 5. [ ] Avaliar Azure Arc, Windows Admin Center on Azure Portal 
+
+#### Etapa 1 — Assessment e Cost Gate:
+
+- Verificar requisitos, permissões, conectividade HTTPS, Azure Resource Providers, região, licenciamento e custos antes de instalar agentes.
+
+- **VM-UBU-01**
+
+- `hostnamectl
+cat /etc/os-release
+uname -r
+timedatectl`
+- `curl -I https://login.microsoftonline.com
+curl -I https://management.azure.com`
+- `for host in \
+  login.microsoftonline.com \
+  management.azure.com \
+  gbl.his.arc.azure.com \
+  agentserviceapi.guestconfiguration.azure.com
+do
+  echo "===== $host ====="
+  curl -sS -o /dev/null \
+    -w 'HTTP: %{http_code} | IP: %{remote_ip} | TLS: %{ssl_verify_result}\n' \
+    --connect-timeout 10 \
+    --max-time 20 \
+    "https://$host/"
+done`
+
+#### Etapa 2 — Onboarding Azure Arc:
+
+- Instalar o Azure Connected Machine Agent na VM-UBU-01, registrar o servidor e validar o status Connected. Azure Arc: integrar somente a VM-UBU-01 e confirmar que aparece como Connected.
+
+- **Azure Portal** -> Azure Arc -> Machines -> (Subscription SUB-MarcioLab) - Onboard/Create -> Onboard existing machines
+  - Conectividade:	HTTPS de saída
+  - Connect SQL Server: no
+  - Aplicar Tags
+  - Download Script
+
+- **VM-UBU-01**
+- `wget https://gbl.his.arc.azure.com/azcmagent-linux \
+  -O /tmp/install_linux_azcmagent.sh`
+- `ls -lh /tmp/install_linux_azcmagent.sh
+head -n 15 /tmp/install_linux_azcmagent.sh`
+- `sudo bash /tmp/install_linux_azcmagent.sh`
+- `command -v azcmagent
+azcmagent version`
+- Executar o script baixado do Azure Portal:
+- `bash AzureArcOnboardingScript.sh`
+- OBS: falha no processo de autenticação com a MS, alternativa:
+  - Autenticação via Service Principal para a Resource Group rg-spgg-dev
+
+- **MS Entra Admin Center**
+- Entra ID -> App registrations -> New registration
+  - Name: app-azurearc-onboarding-spgglab
+  - Supported account types:	Accounts in this organizational directory only (Single tenant)
+  - Redirect URI:	Deixar vazio
+
+- **Azure Portal**
+- Resource groups -> rg-spgg-dev -> Access control (IAM) -> Add -> Add role assignment
+- Role:	Azure Connected Machine Onboarding
+- Assign access to:	User, group, or service principal
+- Member:	app-azurearc-onboarding-spgglab
+- Scope:	Resource Group rg-spgg-dev
+
+- **MS Entra Admin Center**
+- Entra ID -> App registrations -> app-azurearc-onboarding-spgglab -> Certificates & secrets -> Client secrets -> New client secret
+- Description:	arc-onboarding-spgglab-temp
+- Expires:	Menor prazo disponível adequado ao laboratório
+- *Informação Sensível*
+  - Value: OneNote -> Projeto 02 - SPGG
+  - Expiration: 2027-05-25T13:32:00Z
+  - O Client ID da aplicação já está identificado: fd147c3d-aecc-49c1-a5e4-47a9561cb01b
+- *Informação Sensível*
+
+- **Azure Portal**
+Azure Portal -> Subscriptions -> SUB-MarcioLab -> Settings -> Resource providers
+- Registrar
+  - Microsoft.HybridCompute	
+  - Microsoft.GuestConfiguration
+  - Microsoft.HybridConnectivity
+
+- **VM-UBU-01**
+- `read -rsp "Cole o Client Secret (Value): " ARC_SECRET
+echo`
+- `sudo azcmagent connect \
+  --service-principal-id "fd147c3d-aecc-49c1-a5e4-47a9561cb01b" \
+  --service-principal-secret "$ARC_SECRET" \
+  --resource-group "rg-spgg-dev" \
+  --tenant-id "1f2a2423-d5f2-4a59-908f-c9189962f533" \
+  --location "brazilsouth" \
+  --subscription-id "648516db-b4cc-4b09-8ee0-bde2c80ccd36" \
+  --cloud "AzureCloud" \
+  --tags "Owner=Marcio,Environment=dev,Project=SPGG,ManagedBy=manual,Lifecycle=Temporary,CostCenter=learning,ArcSQLServerExtensionDeployment=Disabled" \
+  --enable-automatic-upgrade`
+- `unset ARC_SECRET`
+- `sudo azcmagent show`
+
+- **Azure Portal**
+- Validação:
+- Azure Portal -> Azure Arc -> Machines -> Refresh
+
+#### Etapa 03 - Azure Arc Admin tasks:
+- **Exploração e inventário via Azure Portal**
+  - Overview / Properties
+  - JSON View — ARM
+  - Activity Log
+  - Access Control (IAM)
+  - Resource Visualizer
+  - Settings
+  - Operations — reconhecimento
+  - Security — reconhecimento
+  - Monitoring — reconhecimento
+  - Automation — reconhecimento
+  - Machine inventory (preview)
+
+05. Administração remota — Run Command
+06. Governança — Azure Policy e Tags
+07. Azure Update Manager
+08. Azure Monitor e Log Analytics
+09. Onboarding Windows Server
+10. Segurança e otimização de custos
+
+
+
+
+Etapa 3 — Governança:
+- Aplicar tags, validar RBAC, verificar Azure Policy e explorar inventário e extensões.
+- Governança: aplicar tags, revisar RBAC e verificar a conformidade com a política existente.
+
+Etapa 4 — Observabilidade:
+- Configurar Azure Monitor Agent e Log Analytics, com retenção e ingestão limitadas para controlar custos.
+- Monitoramento: configurar uma coleta pequena e controlada de dados, após avaliar custos.
+
+Etapa 5 — Patch Management:
+- Avaliar atualizações pendentes e testar uma janela controlada de manutenção com Azure Update Manager.
+- Atualizações: estudar avaliação de patches e testar uma manutenção planejada, verificando a cobrança aplicável.
+
+Etapa 6 — Expandir para Windows:
+- Integrar uma VM Windows, comparar capacidades com Linux e, depois, avaliar os controladores de domínio com cuidados específicos de segurança e disponibilidade.
+- Expansão: incorporar a VM-OCS-01 e, posteriormente, os controladores de domínio, com cuidados adicionais.
+
+Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitações e procedimentos de reversão.
+
+
+
+## 8. Outros  (opcional)
+
+## 9. Validação operacional   
+
+
+
