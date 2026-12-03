@@ -95,6 +95,9 @@ Entrega: dashboards operacionais e notificações validadas por incidentes simul
 4. [ ] Azure Hybrid Cloud + GitHub
 5. [ ] Script para recriar dc-01 e dc-02
 6. [ ] Certificados (OCS Inventory, Grafana)
+7. [ ] Bringing back to life = ThinkPad T440 (Proxmox 04) 
+8. [ ] Bringing back to life = Inspiron (Proxmox 05) 
+9. [ ] Bringing back to life = MacBook Air 13 + Lubuntu como central de administração
 
 ### 9. Validação operacional    
 - Segurança, custos, desligamento, religamento, recuperação e documentação final. 
@@ -176,7 +179,16 @@ Ao concluir, teremos um ambiente capaz de demonstrar:
 - Vostro V131: 8GB, 240GB SSD, Proxmox 02
 - E6510: 8GB, 120GB SSD, Proxmox 03
 - Thinkpad E14: 16GB, 473GB SSD, Windows 11 Pro (note pessoal) + administração e VirtualBox
-- iPAD 10 pessoal 
+- ?????????????????????????????????????
+- iPAD 10 pessoal (emprestado Cris)
+  - Resetado, verificar página da apple
+- ?????????????????????????????????????
+- MacBook Air 13 Cris: 4GB, 128GB, Lubuntu + ZRAM
+- ?????????????????????????????????????
+- ThinkPad T440 Rogério
+- ?????????????????????????????????????
+- Inspiron TIM
+- ?????????????????????????????????????
 - Azure subscription usada na trilha de aprendizagem 
 
 #### Setup:
@@ -195,14 +207,11 @@ Ao concluir, teremos um ambiente capaz de demonstrar:
 ##### E6510: Proxmox 03
 - Hostname/IP: E6510, 192.168.1.203
 - Host de VMs:
-  - VM ?
-##### iPad geração 10
-- Administração e operação do ambiente e testes de MDM
+  - VM-WIN-01 Windows 11 cliente, IP: DHCP
+  ?????????????????????????????????????????
 ##### VMs
-- VM OCS Inventory, IP: 192.168.1.213
 - VM Zabbix/Grafana, IP: 192.168.1.214
 - VM Graylog/Syslog, IP: 192.168.1.215
-- VM Windows cliente, IP: DHCP
 - VM Lubuntu cliente, IP: DHCP
 ##### Azure subscription 
 
@@ -235,7 +244,7 @@ Ao concluir, teremos um ambiente capaz de demonstrar:
 - Lifecycle: Temporary
 
 ### 0.4. Inventariar hardware e licenciamento
-
+- Feito na etapa 0.2 setup
 ---
 ---
 ---
@@ -249,7 +258,8 @@ Ao concluir, teremos um ambiente capaz de demonstrar:
 
 ## 1. Fundação local, infraestrutura local 
 
-### 1.1, 1.2 vide 0.2. Definir arquitetura lógica e física 
+### 1.1, 1.2 
+- Feito na etapa 0.2. setup 
 
 ### 1.3 Instalar Debian 12 -> Proxmox 8 -> Proxmox 9 -> Debian 13 (XPS)
 
@@ -1348,7 +1358,7 @@ if ($dbh) {
 - Entrega: dispositivo de testes gerenciado, conforme licenciamento disponível 
 - Entrega: prova de conceito de gestão híbrida com custos controlados.
 
-### 5. [ ] Avaliar Azure Arc, Windows Admin Center on Azure Portal 
+### 7.5. [ ] Avaliar Azure Arc, Windows Admin Center on Azure Portal 
 
 #### Etapa 1 — Assessment e Cost Gate:
 
@@ -1416,11 +1426,13 @@ azcmagent version`
 - Entra ID -> App registrations -> app-azurearc-onboarding-spgglab -> Certificates & secrets -> Client secrets -> New client secret
 - Description:	arc-onboarding-spgglab-temp
 - Expires:	Menor prazo disponível adequado ao laboratório
-- *Informação Sensível*
+????????????????????????????????????????????????
+- *Informação Sensível* Considerar Azure Key Vault
   - Value: OneNote -> Projeto 02 - SPGG
   - Expiration: 2027-05-25T13:32:00Z
   - O Client ID da aplicação já está identificado: fd147c3d-aecc-49c1-a5e4-47a9561cb01b
 - *Informação Sensível*
+???????????????????????????????????????????????
 
 - **Azure Portal**
 Azure Portal -> Subscriptions -> SUB-MarcioLab -> Settings -> Resource providers
@@ -1494,6 +1506,109 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 
 
 ## 8. Outros  (opcional)
+### 8.9. Bringing back to life = MacBook Air 13 + Lubuntu como central de administração do Homelab
+- MacBook Air 13" Mid 2013. Modelo A1466. MacBookAir6,2. Lançamento: junho de 2013. I5. 4GB RAM. 128GB SSD
+
+- Possibilidades:
+  - Quorum externo (QDevice)
+  - VS Code, Code-server ?????????????????
+  - elementary os Pantheon
+  - upgrade para 8GB:
+    - motherboard original 4GB: 820-3437-A
+    - motherboard com 8Gb:
+      - Modelo: A1466
+      - Identificador	MacBookAir6,2
+      - EMC	2632
+      - Logic Board:	820-3437-B
+      - Memória: 8 GB LPDDR3
+
+- Lubuntu 26.04 LTS
+  - [x] Bluetooth
+  - VS Code + Powershell + Markdown + Draw.io + Remote SSH 
+  - Navegador Firefox, MS Edge, Chrome, Chrome (minimum)
+  - Git+GitHub
+  - Remote desktop tool (Remmina)
+  - Azure CLI
+  - nmap + Wireshark + TPLink tools
+  - ChatGTP
+  - Spotify
+  - Proxmox, Azure portal
+  - Cameras yosee
+  - MS Onenote, Onedrive, MS 365 online, Excel account.xlsx, MS Edge, MS TEAMS
+  - Youtube, RTE, Nova Rock FM, 
+  - Todoist
+  - Snap (Ferramenta de captura)
+
+#### Instalar Lubuntu 26.04
+- Teclado:
+  - Keyboard model: Apple Laptop, se disponível
+  - Layout:	English (US)
+  - Variant: International with dead keys. Isso permitirá digitar caracteres como á, ã, ç e é. 
+
+#### Atualizar S.O.
+- `sudo apt update`
+- `sudo apt full-upgrade`
+- `sudo apt upgrade -y`
+
+#### Wifi Broadcom
+- Identificar a placa Wi-Fi
+- `lspci -nnk | grep -A4 -i network`
+- Instalar driver da Broadcom
+- `sudo add-apt-repository restricted`
+- `sudo add-apt-repository multiverse`
+- `sudo apt update`
+- `sudo apt install build-essential dkms linux-headers-$(uname -r)`
+- `sudo apt install broadcom-sta-dkms`
+- Verificar a instalação do driver
+- `dkms status`
+- `modinfo wl | head -20`
+- `sudo reboot`
+- Ativar e verificar o Wi-Fi
+- `sudo rfkill unblock wifi`
+- `nmcli radio wifi on`
+- `nmcli device status`
+- `nmcli device wifi list`
+
+#### OpenSSH
+
+#### ZRAM
+- Verificar a configuração existente
+  - `free -h`
+  - `swapon --show`
+  - `zramctl`
+  - `cat /sys/module/zswap/parameters/enabled`
+- Instalar o ZRAM
+  - `sudo apt update`
+  - `sudo apt install zram-tools`
+  - `sudo nano /etc/default/zramswap`
+    - Conferir:
+      ALGO=lz4
+      PERCENT=50
+      PRIORITY=100
+  - `sudo systemctl restart zramswap`
+  - `sudo systemctl enable zramswap`
+- Validar
+  - `zramctl`
+  - `watch -n 2 zramctl`
+
+#### Camera
+Verificar o reconhecimento da câmera
+- `lspci -nnk -s 02:00.0`
+- `ls -l /dev/video*`
+Instalar as ferramentas de teste
+- `sudo apt update`
+- `sudo apt install v4l-utils guvcview`
+Listar as câmeras disponíveis
+- `v4l2-ctl --list-devices`
+Testar a imagem
+- `guvcview`
+Verificar o driver FaceTime HD
+- `modinfo facetimehd`
+- `lsmod | grep facetimehd`
+
+
+
+
 
 ## 9. Validação operacional   
 
