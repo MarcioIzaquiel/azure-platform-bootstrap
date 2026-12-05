@@ -1511,8 +1511,8 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 
 - Possibilidades:
   - Quorum externo (QDevice)
-  - VS Code, Code-server ?????????????????
-  - elementary os Pantheon
+  - VS Code/Code-server
+  - Linux (mac): elementary os Pantheon
   - upgrade para 8GB:
     - motherboard original 4GB: 820-3437-A
     - motherboard com 8Gb:
@@ -1524,14 +1524,13 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 
 - Lubuntu 26.04 LTS
   - [x] Bluetooth
-  - VS Code + Powershell + Markdown + Draw.io + Remote SSH 
-  - Navegador Firefox, MS Edge, Chrome, Chrome (minimum)
-  - Git+GitHub
+  - [x] VS Code/Code Server
+    - Powershell, Markdown, Draw.io, Remote SSH, Azure CLI, Git/Github
+  - [x] Navegador Firefox, MS Edge
   - [x] Remote desktop tool (Remmina)
-  - Azure CLI
-  - nmap + Wireshark + TPLink tools
+  - Network: nmap + Wireshark + TPLink tools
   - [x] ChatGTP
-  - Spotify
+  - [x] Spotify
   - Proxmox, Azure portal
   - Cameras yosee
   - [x] MS Onenote, Onedrive, MS 365 online, Excel account.xlsx, MS Edge, MS TEAMS
@@ -1551,6 +1550,7 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 - `sudo apt upgrade -y`
 
 #### Wifi Broadcom
+
 - Identificar a placa Wi-Fi
 - `lspci -nnk | grep -A4 -i network`
 - Instalar driver da Broadcom
@@ -1569,8 +1569,51 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 - `nmcli device status`
 - `nmcli device wifi list`
 
+#### Intel HD 5000 (GPU) 
+
+Identificar o driver gráfico
+- `lspci -nnk | grep -A4 -i vga`
+- `sudo apt install mesa-utils vainfo intel-gpu-tools`
+- `glxinfo -B`
+- `vainfo`
+- `sudo intel_gpu_top`
+
+#### Retroiluminação e controle de brilho
+Brilho
+- `ls /sys/class/backlight/`
+- `cat /sys/class/backlight/acpi_video0/brightness`
+- `cat /sys/class/backlight/acpi_video0/max_brightness`
+Teclado
+- `ls /sys/class/leds/`
+- `cat /sys/class/leds/smc::kbd_backlight/brightness`
+- `cat /sys/class/leds/smc::kbd_backlight/max_brightness`
+- `echo 128 | sudo tee /sys/class/leds/smc::kbd_backlight/brightness`
+Módulos específicos Apple
+- `lsmod | grep -E 'applesmc|hid_apple|apple_bl'`
+Ferramenta de controle de brilho
+- `sudo apt install brightnessctl`
+- `brightnessctl -l`
+- `sudo brightnessctl -d acpi_video0 set 40%`
+- `sudo brightnessctl -d acpi_video0 set 90%`
+- `sudo brightnessctl -d 'smc::kbd_backlight' set 0%`
+- `sudo brightnessctl -d 'smc::kbd_backlight' set 50%`
+- `sudo brightnessctl -d 'smc::kbd_backlight' set 100%`
+
 #### OpenSSH
+
 #### xRDP
+- `sudo apt update`
+- `sudo apt install xrdp xorgxrdp`
+- `which startlxqt`
+- `ls -l ~/.xsession`
+- `echo "exec startlxqt" > ~/.xsession`
+- `sudo systemctl enable --now xrdp`
+- `sudo systemctl restart xrdp`
+- `systemctl is-active xrdp xrdp-sesman`
+- `sudo ss -lntp | grep 3389`
+- `sudo ufw status`
+- 
+
 
 #### ZRAM
 - Verificar a configuração existente
@@ -1606,7 +1649,70 @@ Testar a imagem
 Verificar o driver FaceTime HD
 - `modinfo facetimehd`
 - `lsmod | grep facetimehd`
+Verificar pré-requisitos
+- `uname -r`
+- `modinfo facetimehd`
+- `lsmod | grep facetimehd`
+- `dkms status`
+- `apt-cache search facetimehd`
+- `ls /lib/firmware/facetimehd/`
+Instalar pré-req e drivers
+- `sudo apt update`
+- `sudo apt install git curl xz-utils cpio build-essential dkms linux-headers-$(uname -r) linux-headers-generic v4l-utils guvcview`
+- `mkdir -p ~/drivers`
+- `cd ~/drivers`
+- `git clone https://github.com/patjak/facetimehd-firmware.git`
+- `cd facetimehd-firmware`
+- `make`
+- `sudo make install`
+- `ls -lh /lib/firmware/facetimehd/`
+- `cd ~/drivers`
+- `git clone --branch 0.7.2 https://github.com/patjak/facetimehd.git`
+- `cd facetimehd`
+- `cat dkms.conf`
+- `V=$(sed -n 's/^PACKAGE_VERSION=//p' dkms.conf | tr -d '"')
+echo "$V"`
+- `sudo mkdir -p "/usr/src/facetimehd-$V"`
+- `sudo cp -r * "/usr/src/facetimehd-$V/"`
+- `sudo dkms add -m facetimehd -v "$V"`
+- `sudo dkms build -m facetimehd -v "$V"`
+- `sudo dkms install -m facetimehd -v "$V"`
+Ativar e testar a camera
+- `sudo modprobe facetimehd`
+- `dkms status`
+- `lspci -nnk -s 02:00.0`
+- `ls -l /dev/video*`
+- `v4l2-ctl --list-devices`
+- `guvcview`
 
+#### VS Code + Extensions
+
+Instalação do VS Code
+Instalar os pré-requisitos
+- `sudo apt update`
+- `sudo apt install wget gpg apt-transport-https`
+- `wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft.gpg`
+- `sudo tee /etc/apt/sources.list.d/vscode.sources > /dev/null <<EOF
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/microsoft.gpg
+EOF`
+Instalar o VS Code
+- `sudo apt update`
+- `sudo apt install code`
+- `code --version`
+- `apt-cache policy code`
+Ferramentas básicas
+- `sudo apt install git openssh-client curl wget`
+Extensões recomendadas
+- `code --install-extension ms-vscode-remote.remote-ssh`
+- `code --install-extension ms-vscode.PowerShell`
+- `code --install-extension redhat.vscode-yaml`
+- `code --install-extension yzhang.markdown-all-in-one`
+- 
 
 
 
