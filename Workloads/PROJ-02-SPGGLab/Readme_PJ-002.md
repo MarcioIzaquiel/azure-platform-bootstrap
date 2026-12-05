@@ -1712,8 +1712,86 @@ Extensões recomendadas
 - `code --install-extension ms-vscode.PowerShell`
 - `code --install-extension redhat.vscode-yaml`
 - `code --install-extension yzhang.markdown-all-in-one`
+Git/GitHub
+- `sudo apt install git openssh-client`
+- `git --version`
+- `ssh -V`
+- `git config --global --list`
+- `git config --global user.name "SEU NOME"`
+- `git config --global user.email "SEU EMAIL DO GITHUB"`
+- `git config --global init.defaultBranch main`
+- `git config --global core.editor "code --wait"`
+- `git config --global core.autocrlf input`
+- `ls -la ~/.ssh/`
+- `ssh-keygen -t ed25519 -C "macbook-air-homelab" -f ~/.ssh/id_ed25519_github`
+- `nano ~/.ssh/config`
+- Cole:
+- Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
+- `chmod 600 ~/.ssh/config`
+- `cat ~/.ssh/id_ed25519_github.pub`
+- `ssh -T git@github.com`
+- `git config --global --list`
+- `ssh-keygen -t ed25519 -C "macbook-air-homelab" -f ~/.ssh/id_ed25519_github`
+- `ls -la ~/.ssh/`
+- `nano ~/.ssh/config`
+- Cole:
+- Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
+- `chmod 700 ~/.ssh`
+- `chmod 600 ~/.ssh/config`
+- `chmod 600 ~/.ssh/id_ed25519_github`
+- `chmod 644 ~/.ssh/id_ed25519_github.pub`
+- `cat ~/.ssh/id_ed25519_github.pub`
+- `ssh -T git@github.com`
+- `eval "$(ssh-agent -s)"`
+- `ssh-add ~/.ssh/id_ed25519_github`
+- `ssh-add -l`
+- `ssh -T git@github.com`
+- `mkdir -p ~/Temp/AZURE/`
+- `cd ~/Temp/AZURE/`
+- `git clone git@github.com:MarcioIzaquiel/azure-platform-bootstrap.git`
+- `cd ~/Temp/AZURE/azure-platform-bootstrap`
+- `git status`
+- `git remote -v`
+- `git branch -a`
+- `git log -5 --oneline`
+Dentro do VS CODE
+- `code ~/Temp/AZURE/azure-platform-bootstrap`
+- `git status`
+- `git fetch origin`
+Extensão Remote SSH
+- `code --install-extension ms-vscode-remote.remote-ssh`
+- `code --list-extensions`
+- `ssh-keygen -t ed25519 -C "macbook-air-homelab-admin" -f ~/.ssh/id_ed25519_homelab`
+- `ls -la ~/.ssh/`
+PowerShell 7
+- `sudo apt update`
+- `sudo apt install wget curl ca-certificates gnupg`
+- `cd /tmp`
+- `wget https://packages.microsoft.com/config/ubuntu/26.04/packages-microsoft-prod.deb`
+- `sudo dpkg -i packages-microsoft-prod.deb`
+- `rm packages-microsoft-prod.deb`
+- `sudo apt update`
+- `apt-cache policy powershell`
+- `sudo apt install powershell`
+- `pwsh --version`
+- `pwsh`
+- `$PSVersionTable`
+- `Get-Host`
+- `Get-PSDrive`
+- `Get-Date`
+- `Get-Process | Select-Object -First 10`
+- `exit`
+- `code --install-extension ms-vscode.PowerShell`
+- `code --list-extensions | grep -i powershell`
 - 
-
 
 
 
