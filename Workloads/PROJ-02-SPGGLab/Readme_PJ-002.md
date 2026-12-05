@@ -1527,17 +1527,17 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
   - VS Code + Powershell + Markdown + Draw.io + Remote SSH 
   - Navegador Firefox, MS Edge, Chrome, Chrome (minimum)
   - Git+GitHub
-  - Remote desktop tool (Remmina)
+  - [x] Remote desktop tool (Remmina)
   - Azure CLI
   - nmap + Wireshark + TPLink tools
-  - ChatGTP
+  - [x] ChatGTP
   - Spotify
   - Proxmox, Azure portal
   - Cameras yosee
-  - MS Onenote, Onedrive, MS 365 online, Excel account.xlsx, MS Edge, MS TEAMS
-  - Youtube, RTE, Nova Rock FM, 
+  - [x] MS Onenote, Onedrive, MS 365 online, Excel account.xlsx, MS Edge, MS TEAMS
+  - [x] Youtube, RTE, Nova Rock FM, 
   - Todoist
-  - Snap (Ferramenta de captura)
+  - [x] Snap (Ferramenta de captura)
 
 #### Instalar Lubuntu 26.04
 - Teclado:
@@ -1570,6 +1570,7 @@ Etapa 7 - Consolidação: documentar arquitetura, operações, custos, limitaç�
 - `nmcli device wifi list`
 
 #### OpenSSH
+#### xRDP
 
 #### ZRAM
 - Verificar a configuração existente
